@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  transcription:
+    build:
+      context: .
+      target: app
+      args:
+        WHISPER_MODEL: base
+    image: transcription-service:latest
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=development
+      - DEBUG=false
+      - WHISPER_MODEL=base
+      - WHISPER_DEVICE=cpu
+    volumes:
+      # Mount local audio files for easy testing
+      - ./data:/data:ro
+      - whisper_cache:/home/appuser/.cache/huggingface
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # GPU variant — uncomment if you have NVIDIA GPU + nvidia-container-toolkit
+  # transcription-gpu:
+  #   extends: transcription
+  #   environment:
+  #     - WHISPER_DEVICE=cuda
+  #     - WHISPER_COMPUTE_TYPE=float16
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: 1
+  #             capabilities: [gpu]
+
+volumes:
+  whisper_cache:

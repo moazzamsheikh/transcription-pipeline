@@ -1,0 +1,9 @@
+-r requirements.txt
+
+# Code quality
+ruff==0.8.4
+mypy==1.13.0
+
+# Test extras
+pytest-cov==6.0.0
+coverage[toml]==7.6.9
