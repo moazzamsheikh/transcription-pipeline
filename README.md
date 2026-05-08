@@ -1,6 +1,6 @@
 # Transcription Service
 
-A production-grade speech-to-text pipeline built on [faster-whisper](https://github.com/SYSTRAN/faster-whisper), exposed as a FastAPI service with async job support.
+A production-grade speech-to-text pipeline powered by the [Deepgram API](https://deepgram.com), exposed as a FastAPI service with sync and async job support.
 
 ---
 
@@ -100,8 +100,8 @@ transcription/
 │   ├── models/
 │   │   └── schemas.py              # Pydantic request/response models
 │   ├── services/
-│   │   ├── audio_processor.py      # Format handling + chunking
-│   │   └── transcription_service.py# Whisper wrapper
+│   │   ├── audio_processor.py      # Format validation + MIME resolution
+│   │   └── transcription_service.py# Deepgram API wrapper
 │   └── workers/
 │       └── job_store.py            # In-process job tracking (swap for Redis)
 ├── tests/
@@ -123,12 +123,11 @@ transcription/
 ### Local (venv)
 
 ```bash
-# System requirement: ffmpeg
-sudo apt-get install ffmpeg        # Debian/Ubuntu
-brew install ffmpeg                # macOS
-
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+
+# Copy env and add your Deepgram API key
+cp .env.example .env
 
 # Start the service
 uvicorn app.main:app --reload
@@ -188,7 +187,7 @@ curl http://localhost:8000/api/v1/transcription/jobs/abc-123
 
 ```bash
 python scripts/transcribe.py audio.mp3
-python scripts/transcribe.py audio.wav --model large-v3 --words --output result.json
+python scripts/transcribe.py audio.wav --model nova-2 --words --output result.json
 ```
 
 ---
